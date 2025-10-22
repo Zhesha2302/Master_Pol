@@ -1,0 +1,103 @@
+скрипт бд: 
+CREATE TABLE Partner (
+    id_partner INT PRIMARY KEY IDENTITY(1,1),
+    name_partner NVARCHAR(100) NOT NULL,
+    ur_address NVARCHAR(200),
+    INN NVARCHAR(12),
+    dir_name NVARCHAR(100),
+    contact NVARCHAR(100),
+    logo VARBINARY(MAX),
+    rating DECIMAL(3,2),
+    mesto_prodazh NVARCHAR(100)
+);
+
+CREATE TABLE Sotrudnik (
+    id_sotrudnik INT PRIMARY KEY IDENTITY(1,1),
+    name_sotrudnik NVARCHAR(100) NOT NULL,
+    b_date DATE,
+    passport NVARCHAR(20),
+    bank NVARCHAR(100),
+    family NVARCHAR(100),
+    health_status NVARCHAR(200)
+);
+
+CREATE TABLE Material (
+    material_id INT PRIMARY KEY IDENTITY(1,1),
+    type NVARCHAR(50),
+    name_material NVARCHAR(100) NOT NULL,
+    kolvo_upakovka INT,
+    ed_izm NVARCHAR(20),
+    opisanie NVARCHAR(500),
+    izobrazhenie VARBINARY(MAX),
+    stoimost DECIMAL(10,2),
+    kolvo_sklad INT,
+    min_kolvo INT,
+    history_kolvo_id INT
+);
+
+CREATE TABLE Postavchic (
+    postavchic_id INT PRIMARY KEY IDENTITY(1,1),
+    type NVARCHAR(50),
+    name NVARCHAR(100) NOT NULL,
+    INN NVARCHAR(12)
+);
+
+CREATE TABLE Postavka (
+    postavka_id INT PRIMARY KEY IDENTITY(1,1),
+    postavchik_id INT FOREIGN KEY REFERENCES Postavchic(postavchic_id),
+    material_id INT FOREIGN KEY REFERENCES Material(material_id),
+    data DATE,
+    kolvo INT
+);
+
+CREATE TABLE Product (
+    produkt_id INT PRIMARY KEY IDENTITY(1,1),
+    artikl NVARCHAR(50) UNIQUE,
+    type_produkt NVARCHAR(50),
+    name_produkt NVARCHAR(100) NOT NULL,
+    opisanie NVARCHAR(500),
+    izobrazhenie VARBINARY(MAX),
+    min_stoimost_partner DECIMAL(10,2),
+    razmer NVARCHAR(50),
+    ves_s_upakovka DECIMAL(8,3),
+    ves_bez_upakovka DECIMAL(8,3),
+    sertifikat NVARCHAR(100),
+    nomer_standart NVARCHAR(50),
+    history_min_id INT,
+    time_izg INT, -- время изготовления в часах
+    sebestoimost DECIMAL(10,2),
+    nomer_ceha INT,
+    koivo_chel INT -- количество человек для производства
+);
+
+CREATE TABLE Sostav (
+    sostav_id INT PRIMARY KEY IDENTITY(1,1),
+    product_id INT FOREIGN KEY REFERENCES Product(produkt_id),
+    material_id INT FOREIGN KEY REFERENCES Material(material_id),
+    kolvo DECIMAL(10,3) -- количество материала на единицу продукции
+);
+
+CREATE TABLE Status (
+    status_id INT PRIMARY KEY IDENTITY(1,1),
+    produkt_id INT FOREIGN KEY REFERENCES Product(produkt_id),
+    data_postuplenia DATE,
+    kolichestvo INT,
+    status NVARCHAR(50) -- 'в производстве', 'на складе', 'продано'
+);
+
+CREATE TABLE [Order] (
+    order_id INT PRIMARY KEY IDENTITY(1,1),
+    id_partner INT FOREIGN KEY REFERENCES Partner(id_partner),
+    id_sotrudnik INT FOREIGN KEY REFERENCES Sotrudnik(id_sotrudnik),
+    data_zakaza DATE,
+    summa DECIMAL(12,2),
+    status_zakaza NVARCHAR(50)
+);
+
+CREATE TABLE order_items (
+    order_item_id INT PRIMARY KEY IDENTITY(1,1),
+    order_id INT FOREIGN KEY REFERENCES [Order](order_id),
+    product_id INT FOREIGN KEY REFERENCES Product(produkt_id),
+    kolichestvo INT,
+    stoimost DECIMAL(10,2)
+);
